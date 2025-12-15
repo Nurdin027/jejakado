@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(uuid())
+  full_name       String?
+  username        String    @unique
+  hashed_password String
+  email           String?
+  update_time     DateTime  @updatedAt
+  add_time        DateTime  @default(now())
+  Wedding         Wedding[]
+  job             Job[]
+}
+
+model Level {
+  id       Int      @id @default(autoincrement())
+  name     String   @unique
+  add_time DateTime @default(now())
+}
+
+model Wedding {
+  id            String   @id @default(uuid())
+  pengantin_id  String
+  pengantin2_id String
+  tanggal       DateTime @db.Date
+  alamat        String?
+  add_by        String
+  update_time   DateTime @updatedAt
+  add_time      DateTime @default(now())
+
+  pengantin User   @relation(fields: [pengantin_id], references: [id])
+  gift      Gift[]
+  job       Job[]
+}
+
+model Gift {
+  id          String   @id @default(uuid())
+  tipe        Int      @default(1)
+  nama        String
+  tanggal     DateTime @db.Date
+  nominal     Int
+  deskripsi   String?
+  alamat      String?
+  wedding_id  String?
+  add_by      String
+  update_time DateTime @updatedAt
+  add_time    DateTime @default(now())
+
+  wedding Wedding? @relation(fields: [wedding_id], references: [id])
+}
+
+model Job {
+  id           String   @id @default(uuid())
+  user_id      String
+  wedding_id   String
+  updated_time DateTime @updatedAt
+  add_time     DateTime @default(now())
+
+  user    User    @relation(fields: [user_id], references: [id])
+  wedding Wedding @relation(fields: [wedding_id], references: [id])
+}
